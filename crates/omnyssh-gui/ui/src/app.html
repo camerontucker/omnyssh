@@ -14,6 +14,24 @@
         } catch (e) {
           document.documentElement.setAttribute('data-theme', 'dark');
         }
+        // The native Omarchy plugin injects these validated colors before page scripts.
+        function applyOmarchy() {
+          var palette = window.__omnyOmarchy;
+          if (!palette) return;
+          var root = document.documentElement;
+          root.setAttribute('data-theme', palette.mode);
+          root.setAttribute('data-omarchy-theme', '');
+          var previous = root.style;
+          for (var i = previous.length - 1; i >= 0; i--) {
+            var name = previous[i];
+            if (name.indexOf('--omarchy-') === 0) previous.removeProperty(name);
+          }
+          Object.entries(palette.colors).forEach(function (entry) {
+            root.style.setProperty('--omarchy-' + entry[0].replace(/_/g, '-'), entry[1]);
+          });
+        }
+        applyOmarchy();
+        window.addEventListener('omny-omarchy-theme', applyOmarchy);
         // Reserve the overlay title-bar inset only on macOS (--titlebar-h), where the
         // window uses an overlay title bar with the traffic lights drawn over the app.
         try {

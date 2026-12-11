@@ -3395,6 +3395,7 @@ dependencies = [
  "tauri-plugin-window-state",
  "tauri-specta",
  "tokio",
+ "toml 0.8.23",
  "webkit2gtk",
  "x11-dl",
  "zbus",

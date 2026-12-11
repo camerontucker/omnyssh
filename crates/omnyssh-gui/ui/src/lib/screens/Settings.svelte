@@ -6,7 +6,7 @@
   import { onMount } from 'svelte';
   import type { UpdateConfigDto } from '$lib/bindings';
   import { Surface, Icon } from '$lib/theme';
-  import { theme } from '$lib/stores/theme';
+  import { omarchyPalette, theme } from '$lib/stores/theme';
   import { streamerMode } from '$lib/stores/streamer';
   import { refreshInterval, REFRESH_OPTIONS } from '$lib/stores/settings';
   import { traySupport, trayBehavior } from '$lib/stores/tray';
@@ -91,26 +91,28 @@
       <div class="flex items-center justify-between gap-4">
         <div>
           <p class="text-sm">Theme</p>
-          <p class="text-xs text-muted">Mirrors the sidebar toggle.</p>
+          <p class="text-xs text-muted">{$omarchyPalette ? 'Follows your active Omarchy theme.' : 'Mirrors the sidebar toggle.'}</p>
         </div>
-        <div class="flex gap-1 rounded-xl bg-surface-inset p-1">
-          <button
-            type="button"
-            class="{seg} {segState($theme === 'light')}"
-            aria-pressed={$theme === 'light'}
-            onclick={() => theme.set('light')}
-          >
-            <span class="flex items-center gap-1.5"><Icon name="sun" size={14} /> Light</span>
-          </button>
-          <button
-            type="button"
-            class="{seg} {segState($theme === 'dark')}"
-            aria-pressed={$theme === 'dark'}
-            onclick={() => theme.set('dark')}
-          >
-            <span class="flex items-center gap-1.5"><Icon name="moon" size={14} /> Dark</span>
-          </button>
-        </div>
+        {#if !$omarchyPalette}
+          <div class="flex gap-1 rounded-xl bg-surface-inset p-1">
+            <button
+              type="button"
+              class="{seg} {segState($theme === 'light')}"
+              aria-pressed={$theme === 'light'}
+              onclick={() => theme.set('light')}
+            >
+              <span class="flex items-center gap-1.5"><Icon name="sun" size={14} /> Light</span>
+            </button>
+            <button
+              type="button"
+              class="{seg} {segState($theme === 'dark')}"
+              aria-pressed={$theme === 'dark'}
+              onclick={() => theme.set('dark')}
+            >
+              <span class="flex items-center gap-1.5"><Icon name="moon" size={14} /> Dark</span>
+            </button>
+          </div>
+        {/if}
       </div>
     </Surface>
 

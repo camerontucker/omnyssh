@@ -6,7 +6,8 @@
 // for red/green/yellow and cool blue/violet accents to stay on the monochrome brand
 // tone. Both maps are tuned for AA-legible reading on their surface.
 import type { ITheme } from '@xterm/xterm';
-import type { Theme } from '$lib/stores/theme';
+import { derived } from 'svelte/store';
+import { omarchyPalette, theme, type Theme } from '$lib/stores/theme';
 
 const dark: ITheme = {
   background: '#212121', // --surface (dark)
@@ -62,3 +63,29 @@ const THEMES: Record<Theme, ITheme> = { dark, light };
 export function xtermTheme(theme: Theme): ITheme {
   return THEMES[theme];
 }
+
+const ANSI = [
+  ['black', 'background'], ['red', 'red'], ['green', 'green'], ['yellow', 'yellow'],
+  ['blue', 'blue'], ['magenta', 'magenta'], ['cyan', 'cyan'], ['white', 'foreground'],
+  ['brightBlack', 'muted'], ['brightRed', 'bright_red'], ['brightGreen', 'bright_green'],
+  ['brightYellow', 'bright_yellow'], ['brightBlue', 'bright_blue'],
+  ['brightMagenta', 'bright_magenta'], ['brightCyan', 'bright_cyan'],
+  ['brightWhite', 'bright_foreground']
+] as const;
+
+export function omarchyTerminal(mode: Theme, colors: Record<string, string>): ITheme {
+  const result = { ...xtermTheme(mode) };
+  result.background = colors.background ?? result.background;
+  result.foreground = colors.foreground ?? result.foreground;
+  result.cursor = colors.accent ?? result.foreground;
+  result.cursorAccent = result.background;
+  result.selectionBackground = colors.selection ?? result.selectionBackground;
+  ANSI.forEach(([key, named], i) => {
+    result[key] = colors[`color${i}`] ?? colors[named] ?? result[key];
+  });
+  return result;
+}
+
+export const terminalTheme = derived([theme, omarchyPalette], ([$theme, palette]) =>
+  palette ? omarchyTerminal(palette.mode, palette.colors) : xtermTheme($theme)
+);

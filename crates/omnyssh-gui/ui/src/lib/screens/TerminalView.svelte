@@ -10,8 +10,7 @@
   import type { Terminal } from '@xterm/xterm';
   import type { FitAddon } from '@xterm/addon-fit';
   import { Channel } from '@tauri-apps/api/core';
-  import { theme } from '$lib/stores/theme';
-  import { xtermTheme } from '$lib/theme/terminalTheme';
+  import { terminalTheme } from '$lib/theme/terminalTheme';
   import { sessions, type Session } from '$lib/stores/sessions';
   import { closeSession } from '$lib/stores/navigation';
   import { terminalDidExit } from '$lib/ipc/router';
@@ -145,8 +144,8 @@
       // The #1 theme-regression guard (§5.1): push the matching xterm theme to this
       // terminal — including already-open ones — whenever the store flips. Its
       // synchronous first call (pre-paint) also sets the initial theme.
-      themeUnsub = theme.subscribe((t) => {
-        if (term) term.options.theme = xtermTheme(t);
+      themeUnsub = terminalTheme.subscribe((t) => {
+        if (term) term.options.theme = t;
       });
 
       // Route raw output into xterm. The channel is typed `number[]`, but the raw path

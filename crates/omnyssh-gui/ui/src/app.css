@@ -53,6 +53,22 @@
   --shadow-soft: 0 10px 30px -12px rgba(0, 0, 0, 0.5);
 }
 
+:root[data-theme][data-omarchy-theme] {
+  --bg: var(--omarchy-background);
+  --surface: color-mix(in srgb, var(--bg) 97%, var(--text));
+  --surface-raised: color-mix(in srgb, var(--bg) 93%, var(--text));
+  --surface-inset: color-mix(in srgb, var(--bg) 95%, var(--text));
+  --text: var(--omarchy-foreground);
+  --text-muted: color-mix(in srgb, var(--text) 72%, var(--bg));
+  --text-faint: color-mix(in srgb, var(--text) 55%, var(--bg));
+  --border: color-mix(in srgb, var(--text) 17%, var(--bg));
+  --border-strong: color-mix(in srgb, var(--text) 32%, var(--bg));
+  --accent: var(--omarchy-accent, var(--text));
+  --accent-fg: var(--omarchy-background);
+  --focus-ring: color-mix(in srgb, var(--accent) 55%, transparent);
+  --glass: color-mix(in srgb, var(--surface) 85%, transparent);
+}
+
 /* Overlay title-bar inset: on macOS the window draws the traffic lights over the
    app (frameless, hiddenTitle), so the shell reserves a draggable strip at the top.
    Zero elsewhere — Windows/Linux keep their native title bar. Set on <html> by the

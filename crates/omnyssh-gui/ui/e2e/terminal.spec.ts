@@ -214,6 +214,44 @@ test('toggling the theme re-themes a live terminal (§5.1)', async ({ page }) =>
   await expect.poll(paintedBg).toBe('rgb(255, 255, 255)');
 });
 
+test('Omarchy colors update the app and open terminal without changing the saved choice', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('omnyssh-theme', 'light');
+    window.__omnyOmarchy = {
+      mode: 'dark',
+      colors: { background: '#0e1216', foreground: '#dbe2ea', accent: '#fe8f5b' }
+    };
+  });
+  await boot(page);
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(14, 18, 22)');
+  await expect(page.getByTitle('Switch to light theme')).toHaveCount(0);
+  await page.getByTitle('sh on web-1').click();
+  await expect(page.locator('.xterm-rows')).toContainText('omnyssh-ready');
+  const terminalBg = () => page.locator('.xterm').evaluate((root) => {
+    const painted = Array.from(root.querySelectorAll<HTMLElement>('*')).find(
+      (el) => el.style.backgroundColor
+    );
+    return painted ? getComputedStyle(painted).backgroundColor : '';
+  });
+  await expect.poll(terminalBg).toBe('rgb(14, 18, 22)');
+
+  await page.evaluate(() => {
+    window.__omnyOmarchy = {
+      mode: 'light',
+      colors: { background: '#f0e5d8', foreground: '#24180c' }
+    };
+    window.dispatchEvent(new Event('omny-omarchy-theme'));
+  });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(240, 229, 216)');
+  await expect.poll(terminalBg).toBe('rgb(240, 229, 216)');
+  await expect(page.locator('.xterm-rows')).toContainText('omnyssh-ready');
+  expect(await page.evaluate(() =>
+    document.documentElement.style.getPropertyValue('--omarchy-accent')
+  )).toBe('');
+  expect(await page.evaluate(() => localStorage.getItem('omnyssh-theme'))).toBe('light');
+});
+
 type ExitStub = {
   __fireTerminalExited: (id: number, hadOutput: boolean) => void;
   __sendOutput: (id: number, text: string) => boolean;

@@ -13,6 +13,8 @@ mod error;
 mod events;
 #[cfg(target_os = "macos")]
 mod menu;
+#[cfg(target_os = "linux")]
+mod omarchy;
 mod state;
 mod tray;
 
@@ -247,6 +249,10 @@ fn main() {
         app = app.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             tray::reveal(app)
         }));
+    }
+    #[cfg(target_os = "linux")]
+    {
+        app = app.plugin(omarchy::theme_plugin());
     }
     // Replaces Tauri's default, whose ⌘W and ⌘Q close and quit without asking.
     #[cfg(target_os = "macos")]

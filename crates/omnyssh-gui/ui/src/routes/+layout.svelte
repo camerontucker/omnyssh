@@ -3,7 +3,7 @@
   import { onMount } from 'svelte';
   import { startEventBridge } from '$lib/ipc/subscribe';
   import { reloadHosts, refreshMetrics, setTrayBehavior } from '$lib/ipc/commands';
-  import { theme } from '$lib/stores/theme';
+  import { followOmarchy, theme } from '$lib/stores/theme';
   import { sidebarCollapsed } from '$lib/stores/ui';
   import { streamerMode } from '$lib/stores/streamer';
   import { refreshInterval, driveMetricsRefresh } from '$lib/stores/settings';
@@ -20,6 +20,7 @@
     let disposed = false;
     // Reconcile the persisted prefs with their canonical tauri-plugin-store values;
     // the synchronous localStorage mirrors already seeded the first paint (§5.1, §2).
+    const stopOmarchy = followOmarchy();
     void theme.hydrate();
     void sidebarCollapsed.hydrate();
     void streamerMode.hydrate();
@@ -66,6 +67,7 @@
       stop?.();
       stopClose?.();
       delete (window as { __omnysshAsksOnClose?: boolean }).__omnysshAsksOnClose;
+      stopOmarchy();
       stopRefresh();
       stopTray();
     };
