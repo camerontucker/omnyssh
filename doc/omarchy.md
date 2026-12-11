@@ -9,7 +9,7 @@ Build the desktop binary from the repository root:
 
 ```sh
 (cd crates/omnyssh-gui/ui && npm ci && npm run build)
-cargo build --locked --release -p omnyssh-gui
+cargo build --locked --release -p omnyssh-gui --features tauri/custom-protocol
 ```
 
 The binary is `target/release/OmnySSH`. It uses system GTK 3, WebKitGTK 4.1,

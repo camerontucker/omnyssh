@@ -7,6 +7,11 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ---
 
+## Unreleased
+
+### Features
+- **Omarchy theme for the Linux desktop app.** The interface and open terminals follow the active palette without restarting.
+
 ## 1.1.5 — 2026-10-09
 
 ### Features
